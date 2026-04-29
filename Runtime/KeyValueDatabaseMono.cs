@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace CupkekGames.KeyValueDatabase
+namespace CupkekGames.KeyValueDatabases
 {
   public abstract class KeyValueDatabaseMono<TKey, TValue> : MonoBehaviour, IKeyValueDatabase<TKey, TValue>
   {

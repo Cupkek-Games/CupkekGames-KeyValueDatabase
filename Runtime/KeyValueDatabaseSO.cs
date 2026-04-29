@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace CupkekGames.KeyValueDatabase
+namespace CupkekGames.KeyValueDatabases
 {
   public abstract class KeyValueDatabaseSO<TKey, TValue> : ScriptableObject, IKeyValueDatabase<TKey, TValue>
   {

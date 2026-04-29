@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace CupkekGames.KeyValueDatabase
+namespace CupkekGames.KeyValueDatabases
 {
   public interface IKeyValueDatabase<TKey, TValue>
   {

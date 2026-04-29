@@ -1,7 +1,7 @@
 {
-  "name": "com.cupkekgames.keyvaluedatabase",
-  "displayName": "CupkekGames KeyValueDatabase",
-  "version": "0.1.0",
+  "name": "com.cupkekgames.keyvaluedatabases",
+  "displayName": "CupkekGames KeyValueDatabases",
+  "version": "0.1.1",
   "author": {
     "name": "CupkekGames",
     "url": "https://www.docs.cupkek.games"

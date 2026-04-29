@@ -1,6 +1,6 @@
 {
-    "name": "CupkekGames.KeyValueDatabase",
-    "rootNamespace": "CupkekGames.KeyValueDatabase",
+    "name": "CupkekGames.KeyValueDatabases",
+    "rootNamespace": "CupkekGames.KeyValueDatabases",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

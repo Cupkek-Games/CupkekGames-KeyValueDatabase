@@ -8,7 +8,7 @@ using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace CupkekGames.KeyValueDatabase.Editor
+namespace CupkekGames.KeyValueDatabases.Editor
 {
   // ===========================================================================
   // KeyValuePairDrawer

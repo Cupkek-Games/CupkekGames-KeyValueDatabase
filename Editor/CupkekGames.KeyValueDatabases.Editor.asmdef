@@ -1,6 +1,6 @@
 {
-    "name": "CupkekGames.KeyValueDatabase.Editor",
-    "rootNamespace": "CupkekGames.KeyValueDatabase.Editor",
+    "name": "CupkekGames.KeyValueDatabases.Editor",
+    "rootNamespace": "CupkekGames.KeyValueDatabases.Editor",
     "references": [
         "GUID:aa6539cffd9044b9aa2dc37aa2c66ef0",
         "GUID:8f77594f32d14e40b107e8394633124d"

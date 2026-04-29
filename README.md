@@ -4,7 +4,7 @@ Serializable Dictionary-like database — Unity Inspector friendly. Extracted fr
 
 ## What's inside
 
-**Runtime** (`CupkekGames.KeyValueDatabase.asmdef`)
+**Runtime** (`CupkekGames.KeyValueDatabases.asmdef`)
 
 - `IKeyValueDatabase<TKey, TValue>` — interface
 - `KeyValueDatabase<TKey, TValue>` — serializable dictionary
@@ -13,7 +13,7 @@ Serializable Dictionary-like database — Unity Inspector friendly. Extracted fr
 - `KeyValueDatabaseMonoSO<TKey, TValue>` — MonoBehaviour-backed SO
 - `KeyValuePair<TKey, TValue>` — entry struct
 
-**Editor** (`CupkekGames.KeyValueDatabase.Editor.asmdef`)
+**Editor** (`CupkekGames.KeyValueDatabases.Editor.asmdef`)
 
 - `KeyValueDatabaseDrawer` — custom inspector (`PropertyDrawer`)
 

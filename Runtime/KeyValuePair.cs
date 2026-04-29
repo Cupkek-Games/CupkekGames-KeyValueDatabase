@@ -2,7 +2,7 @@
 using System;
 using UnityEngine;
 
-namespace CupkekGames.KeyValueDatabase
+namespace CupkekGames.KeyValueDatabases
 {
     [Serializable]
     public struct KeyValuePair<TKey, TValue>

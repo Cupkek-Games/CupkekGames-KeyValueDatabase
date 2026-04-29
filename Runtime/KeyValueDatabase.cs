@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace CupkekGames.KeyValueDatabase
+namespace CupkekGames.KeyValueDatabases
 {
   [Serializable]
   public class KeyValueDatabase<TKey, TValue> : IKeyValueDatabase<TKey, TValue>, ISerializationCallbackReceiver

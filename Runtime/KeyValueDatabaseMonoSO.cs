@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CupkekGames.KeyValueDatabase
+namespace CupkekGames.KeyValueDatabases
 {
   /// <summary>
   /// Base class for MonoBehaviour databases that store ScriptableObject values.
