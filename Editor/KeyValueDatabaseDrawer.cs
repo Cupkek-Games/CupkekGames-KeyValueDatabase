@@ -125,7 +125,7 @@ namespace CupkekGames.KeyValueDatabases.Editor
     private static ViewState GetState(SerializedProperty p)
     {
       int instanceId = p.serializedObject.targetObject != null
-        ? p.serializedObject.targetObject.GetInstanceID()
+        ? p.serializedObject.targetObject.GetHashCode()
         : 0;
       string key = instanceId + ":" + p.propertyPath;
       if (!_states.TryGetValue(key, out var s))
