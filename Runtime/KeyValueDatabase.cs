@@ -5,38 +5,97 @@ using UnityEngine;
 
 namespace CupkekGames.KeyValueDatabases
 {
+  /// <summary>
+  /// Serializer-agnostic key/value database.
+  /// <para>
+  /// The serialized source of truth is <c>_list</c> (a Unity-serializable list of pairs). The runtime
+  /// <see cref="Dictionary{TKey,TValue}"/> is a derived cache rebuilt lazily on first access, so
+  /// correctness does NOT depend on Unity's <see cref="ISerializationCallbackReceiver"/> hook.
+  /// </para>
+  /// <para>Round-trips on both serialization paths used in the ecosystem:</para>
+  /// <list type="bullet">
+  ///   <item>Unity (inspector / JsonUtility) — binds the <c>[SerializeField]</c> field by name.</item>
+  ///   <item>Reflection serializers (Newtonsoft, …) — bind the public <see cref="Pairs"/> property.</item>
+  /// </list>
+  /// <para>
+  /// The core type carries NO third-party serializer awareness. Reflection serializers (Newtonsoft, …)
+  /// are supported by an optional bridge that ships a converter for this type — e.g. the
+  /// com.cupkekgames.keyvaluedatabases.newtonsoft package's <c>KeyValueDatabaseConverter</c>, which
+  /// (de)serializes via <see cref="Pairs"/>. Without such a converter a reflection serializer would also
+  /// emit the computed Count/Keys/Values/EditorList members, so register the bridge's type provider (as
+  /// you would any custom converter). <typeparamref name="TKey"/>/<typeparamref name="TValue"/> must be
+  /// serializable by the target serializer.
+  /// </para>
+  /// </summary>
   [Serializable]
   public class KeyValueDatabase<TKey, TValue> : IKeyValueDatabase<TKey, TValue>, ISerializationCallbackReceiver
   {
-    [NonSerialized] private Dictionary<TKey, TValue> _dictionary;
+    // Serialized source of truth. Unity binds this by name ("_list") — the editor drawer and existing
+    // authored assets depend on that name, so do not rename it.
     [SerializeField] private List<KeyValuePair<TKey, TValue>> _list = new();
-    public List<KeyValuePair<TKey, TValue>> EditorList => _list;
 
+    // Derived runtime cache. Never serialized; rebuilt lazily from _list (see Dict).
+    [NonSerialized] private Dictionary<TKey, TValue> _dictionary;
+
+    /// <summary>
+    /// Public accessor exposing the serialized pairs to reflection-based serializers
+    /// (Newtonsoft, System.Text.Json, …). Unity ignores properties and binds <c>_list</c> directly.
+    /// </summary>
+    public List<KeyValuePair<TKey, TValue>> Pairs
+    {
+      get => _list;
+      set
+      {
+        _list = value ?? new List<KeyValuePair<TKey, TValue>>();
+        _dictionary = null; // invalidate cache; rebuilt on next access
+      }
+    }
+
+    /// <summary>Live runtime cache, rebuilt from <c>_list</c> on first access after any load path.</summary>
+    private Dictionary<TKey, TValue> Dict
+    {
+      get
+      {
+        if (_dictionary == null)
+          RebuildDictionary();
+        return _dictionary;
+      }
+    }
+
+    private void RebuildDictionary()
+    {
+      _dictionary = new Dictionary<TKey, TValue>(_list.Count);
+      foreach (var pair in _list)
+        _dictionary.TryAdd(pair.Key, pair.Value);
+    }
+
+    // No eager dictionary build in the ctor: a reflection serializer populates _list/Pairs AFTER
+    // construction, which would leave an eagerly-built cache stale. The lazy Dict getter (and the
+    // Unity OnAfterDeserialize hook) cover every load path instead.
     public KeyValueDatabase()
     {
-      InitializeDictionary();
     }
 
     public void OnBeforeSerialize()
     {
-
     }
 
+    // Unity-only hook. Kept as an eager rebuild for the Unity path; non-Unity serializers are covered
+    // by the lazy Dict getter, so correctness no longer depends on this being called.
     public void OnAfterDeserialize()
     {
-      InitializeDictionary();
+      RebuildDictionary();
     }
 
+    /// <summary>Forces the runtime cache to be rebuilt from the serialized list.</summary>
     public void InitializeDictionary()
     {
-      _dictionary = new Dictionary<TKey, TValue>();
-      foreach (var pair in _list)
-      {
-        _dictionary.TryAdd(pair.Key, pair.Value);
-      }
+      RebuildDictionary();
     }
 
     // Editor
+    public List<KeyValuePair<TKey, TValue>> EditorList => _list;
+
     public bool EditorHasKey(TKey key)
     {
       foreach (var pair in _list)
@@ -62,6 +121,7 @@ namespace CupkekGames.KeyValueDatabases
         Key = key,
         Value = value
       });
+      _dictionary = null;
 
       return true;
     }
@@ -85,20 +145,28 @@ namespace CupkekGames.KeyValueDatabases
     public void EditorClear()
     {
       _list.Clear();
+      _dictionary = null;
     }
 
     public void EditorCopy(List<KeyValuePair<TKey, TValue>> list)
     {
       _list = new List<KeyValuePair<TKey, TValue>>(list);
+      _dictionary = null;
     }
 
     // Runtime
-    public int Count => _dictionary.Count;
-    public Dictionary<TKey, TValue>.KeyCollection Keys => _dictionary.Keys;
-    public Dictionary<TKey, TValue>.ValueCollection Values => _dictionary.Values;
+    public int Count => Dict.Count;
+    public Dictionary<TKey, TValue>.KeyCollection Keys => Dict.Keys;
+    public Dictionary<TKey, TValue>.ValueCollection Values => Dict.Values;
     public System.Collections.Generic.KeyValuePair<TKey, TValue> GetRandomPair()
     {
-      return _dictionary.ElementAt(UnityEngine.Random.Range(0, _dictionary.Count));
+      // Was an opaque ArgumentOutOfRange from ElementAt — fail with intent.
+      if (Dict.Count == 0)
+      {
+        throw new InvalidOperationException("GetRandomPair called on an empty KeyValueDatabase.");
+      }
+
+      return Dict.ElementAt(UnityEngine.Random.Range(0, Dict.Count));
     }
     public void SetValue(TKey key, TValue value)
     {
@@ -109,18 +177,18 @@ namespace CupkekGames.KeyValueDatabases
     }
     public bool TryAdd(TKey key, TValue value)
     {
-      if (_dictionary.ContainsKey(key))
+      if (Dict.ContainsKey(key))
       {
         return false;
       }
 
-      _dictionary.Add(key, value);
+      Dict.Add(key, value);
       _list.Add(new KeyValuePair<TKey, TValue> { Key = key, Value = value });
       return true;
     }
     public bool TryRemove(TKey key)
     {
-      if (!_dictionary.Remove(key))
+      if (!Dict.Remove(key))
       {
         return false;
       }
@@ -130,12 +198,12 @@ namespace CupkekGames.KeyValueDatabases
     }
     public bool TryUpdate(TKey key, TValue value)
     {
-      if (!_dictionary.ContainsKey(key))
+      if (!Dict.ContainsKey(key))
       {
         return false;
       }
 
-      _dictionary[key] = value;
+      Dict[key] = value;
       int index = _list.FindIndex(pair => pair.Key.Equals(key));
       if (index >= 0)
       {
@@ -145,23 +213,23 @@ namespace CupkekGames.KeyValueDatabases
     }
     public bool ContainsKey(TKey key)
     {
-      return _dictionary.ContainsKey(key);
+      return Dict.ContainsKey(key);
     }
     public TValue GetValue(TKey key)
     {
-      return _dictionary.TryGetValue(key, out var value) ? value : default;
+      return Dict.TryGetValue(key, out var value) ? value : default;
     }
     public bool TryGetValue(TKey key, out TValue value)
     {
-      return _dictionary.TryGetValue(key, out value);
+      return Dict.TryGetValue(key, out value);
     }
     public List<TKey> GetKeys()
     {
-      return _dictionary.Keys.ToList();
+      return Dict.Keys.ToList();
     }
     public List<TValue> GetValues()
     {
-      return _dictionary.Values.ToList();
+      return Dict.Values.ToList();
     }
   }
 }
