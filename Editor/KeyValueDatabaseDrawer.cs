@@ -7,6 +7,7 @@ using UnityEditor.IMGUI.Controls;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Unity.Scripting.LifecycleManagement;
 
 namespace CupkekGames.KeyValueDatabases.Editor
 {
@@ -101,7 +102,7 @@ namespace CupkekGames.KeyValueDatabases.Editor
   //  - Confirm-on-clear
   // ===========================================================================
   [CustomPropertyDrawer(typeof(KeyValueDatabase<,>), true)]
-  public class KeyValueDatabaseDrawer : PropertyDrawer
+  public partial class KeyValueDatabaseDrawer : PropertyDrawer
   {
     // ----- Per-property view state ------------------------------------------
     private class ViewState
@@ -118,7 +119,9 @@ namespace CupkekGames.KeyValueDatabases.Editor
     private const float ContentPanelPadding = 6f;
     private const float ListViewMaxHeight = 420f;
 
-    private static readonly Dictionary<string, ViewState> _states = new Dictionary<string, ViewState>();
+    [AutoStaticsCleanup]
+    private static Dictionary<string, ViewState> _states = new Dictionary<string, ViewState>();
+    [AutoStaticsCleanup]
     private static SearchField _imguiSearchField;
     private static SearchField ImguiSearchField => _imguiSearchField ?? (_imguiSearchField = new SearchField());
 

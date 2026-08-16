@@ -6,7 +6,7 @@
     "name": "CupkekGames",
     "url": "https://www.docs.cupkek.games"
   },
-  "unity": "6000.0",
+  "unity": "6000.5",
   "documentationUrl": "https://docs.cupkek.games/",
   "description": "Serializable Dictionary-like database: KeyValueDatabase<TKey,TValue>, KeyValueDatabaseMono, KeyValueDatabaseSO. Custom inspector via Editor drawer. Extracted from CupkekGames Core.",
   "keywords": [
